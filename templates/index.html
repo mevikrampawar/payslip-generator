@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payslip Generator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Payslip Generator</h1>
+    <p>Fills the original January template without changing its layout, fonts, logo, or stamps.</p>
+  </header>
+
+  {% if error %}
+  <div class="error">{{ error }}</div>
+  {% endif %}
+
+  <main>
+    <section class="panel form-panel">
+      <form method="post" action="/generate">
+        <fieldset>
+          <legend>Period &amp; salary</legend>
+          <div class="grid">
+            <label>Month
+              <select name="month" id="month">
+                {% for month in months %}
+                <option value="{{ loop.index }}" {% if form.month|string == loop.index|string %}selected{% endif %}>{{ month }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label>Year
+              <input type="number" name="year" id="year" min="1900" max="2100" value="{{ form.year }}" required>
+            </label>
+            <label>Salary to be shown
+              <input type="number" name="salary_shown" step="0.01" min="0" value="{{ form.salary_shown }}" required>
+            </label>
+            <label>Net pay (auto)
+              <input type="text" id="net_pay" value="" readonly>
+            </label>
+            <label>Salary days (auto)
+              <input type="text" id="salary_days" value="" readonly>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Employee</legend>
+          <div class="grid">
+            <label>Code
+              <input type="text" name="code" value="{{ form.code }}" required>
+            </label>
+            <label>Name
+              <input type="text" name="employee_name" value="{{ form.employee_name }}" required>
+            </label>
+            <label>Designation
+              <input type="text" name="designation" value="{{ form.designation }}" required>
+            </label>
+            <label>Office
+              <input type="text" name="office" value="{{ form.office }}" required>
+            </label>
+            <label>Date of joining
+              <input type="text" name="joining" value="{{ form.joining }}" required>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Attendance &amp; leave</legend>
+          <div class="grid">
+            <label>Holidays
+              <input type="number" name="holidays" min="0" value="{{ form.holidays }}">
+            </label>
+            <label>Present days
+              <input type="number" name="present_days" min="0" value="{{ form.present_days }}">
+            </label>
+            <label>Half day
+              <input type="number" name="half_day" min="0" value="{{ form.half_day }}">
+            </label>
+            <label>Absent days
+              <input type="number" name="absent_days" min="0" value="{{ form.absent_days }}">
+            </label>
+            <label>Late mark
+              <input type="number" name="late_mark" min="0" value="{{ form.late_mark }}">
+            </label>
+            <label>Leave days
+              <input type="number" name="leave_days" min="0" value="{{ form.leave_days }}">
+            </label>
+            <label>Extra
+              <input type="number" name="extra" min="0" value="{{ form.extra }}">
+            </label>
+            <label>Leave available
+              <input type="number" name="leave_available" min="0" value="{{ form.leave_available }}">
+            </label>
+            <label>Leave taken
+              <input type="number" name="leave_taken" min="0" value="{{ form.leave_taken }}">
+            </label>
+            <label>Balance leave
+              <input type="number" name="balance_leave" min="0" value="{{ form.balance_leave }}">
+            </label>
+            <label>Absent deduction
+              <input type="number" id="absent_deduction" name="absent_deduction" step="0.01" min="0" value="{{ form.absent_deduction }}">
+            </label>
+          </div>
+        </fieldset>
+
+        <button type="submit">Generate payslip</button>
+      </form>
+    </section>
+
+    <section class="panel preview-panel">
+      {% if result %}
+      <div class="preview-head">
+        <h2>Preview</h2>
+        <a class="download" href="/download/{{ result.pdf }}">Download PDF</a>
+      </div>
+      <img class="preview" src="/preview/{{ result.preview }}" alt="Generated payslip preview">
+      {% else %}
+      <div class="empty">
+        <h2>Preview</h2>
+        <p>Enter the details and generate a payslip. The preview will appear here.</p>
+      </div>
+      {% endif %}
+    </section>
+  </main>
+
+  <script>
+    const monthField = document.getElementById('month');
+    const yearField = document.getElementById('year');
+    const daysField = document.getElementById('salary_days');
+    const shownField = document.querySelector('[name="salary_shown"]');
+    const absentField = document.getElementById('absent_deduction');
+    const netField = document.getElementById('net_pay');
+
+    function updateDays() {
+      const year = Number(yearField.value);
+      const month = Number(monthField.value);
+      if (year && month) {
+        daysField.value = new Date(year, month, 0).getDate();
+      }
+    }
+
+    function updateNetPay() {
+      const shown = Number(shownField.value);
+      const absent = Number(absentField.value || 0);
+      netField.value = (shown - 200 - absent).toFixed(2);
+    }
+
+    monthField.addEventListener('change', updateDays);
+    yearField.addEventListener('input', updateDays);
+    shownField.addEventListener('input', updateNetPay);
+    absentField.addEventListener('input', updateNetPay);
+    updateDays();
+    updateNetPay();
+  </script>
+</body>
+</html>
