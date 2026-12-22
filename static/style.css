@@ -112,3 +112,9 @@ button:hover { background: #1a50b0; }
 @media (max-width: 1000px) {
   main { grid-template-columns: 1fr; }
 }
+
+.bulk-form { margin-top: 16px; }
+.bulk-form .help { margin: 0 0 10px; font-size: 13px; color: #5c5c66; line-height: 1.4; }
+.bulk-form code { font-size: 12px; }
+.secondary { background: #4a5568; }
+.secondary:hover { background: #384252; }

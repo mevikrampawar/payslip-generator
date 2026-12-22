@@ -71,8 +71,8 @@
             <label>Holidays
               <input type="number" name="holidays" min="0" value="{{ form.holidays }}">
             </label>
-            <label>Present days
-              <input type="number" name="present_days" min="0" value="{{ form.present_days }}">
+            <label>Present days (auto)
+              <input type="number" id="present_days" name="present_days" min="0" value="{{ form.present_days }}" readonly>
             </label>
             <label>Half day
               <input type="number" name="half_day" min="0" value="{{ form.half_day }}">
@@ -106,6 +106,21 @@
 
         <button type="submit">Generate payslip</button>
       </form>
+
+      <form method="post" action="/bulk" enctype="multipart/form-data" class="bulk-form" id="bulk-form">
+        <fieldset>
+          <legend>Bulk create (CSV)</legend>
+          <p class="help">Upload a CSV with columns: <code>employee_name,code,designation,office,joining,salary_shown</code>. Month/year use the values selected above; attendance defaults to auto month days and zeros.</p>
+          <input type="hidden" name="month" id="bulk_month" value="{{ form.month }}">
+          <input type="hidden" name="year" id="bulk_year" value="{{ form.year }}">
+          <div class="grid">
+            <label>CSV file
+              <input type="file" name="csv_file" accept=".csv" required>
+            </label>
+          </div>
+          <button type="submit" class="secondary">Generate ZIP</button>
+        </fieldset>
+      </form>
     </section>
 
     <section class="panel preview-panel">
@@ -128,6 +143,7 @@
     const monthField = document.getElementById('month');
     const yearField = document.getElementById('year');
     const daysField = document.getElementById('salary_days');
+    const presentField = document.getElementById('present_days');
     const shownField = document.querySelector('[name="salary_shown"]');
     const absentField = document.getElementById('absent_deduction');
     const netField = document.getElementById('net_pay');
@@ -136,7 +152,9 @@
       const year = Number(yearField.value);
       const month = Number(monthField.value);
       if (year && month) {
-        daysField.value = new Date(year, month, 0).getDate();
+        const days = new Date(year, month, 0).getDate();
+        daysField.value = days;
+        presentField.value = days;
       }
     }
 
@@ -146,12 +164,14 @@
       netField.value = (shown - 200 - absent).toFixed(2);
     }
 
-    monthField.addEventListener('change', updateDays);
-    yearField.addEventListener('input', updateDays);
+    monthField.addEventListener('change', () => { updateDays(); document.getElementById('bulk_month').value = monthField.value; });
+    yearField.addEventListener('input', () => { updateDays(); document.getElementById('bulk_year').value = yearField.value; });
     shownField.addEventListener('input', updateNetPay);
     absentField.addEventListener('input', updateNetPay);
     updateDays();
     updateNetPay();
+    document.getElementById('bulk_month').value = monthField.value;
+    document.getElementById('bulk_year').value = yearField.value;
   </script>
 </body>
 </html>

@@ -88,7 +88,9 @@ def build_values(form):
         raise ValueError("Absent deduction cannot be negative.")
     deductions_total = professional_tax + absent_deduction
     net_pay = shown - deductions_total
+    gross_pay = shown
 
+    days_in_month = calendar.monthrange(year, month)[1]
     return {
         "month_line": f"Payslip For {calendar.month_name[month]}'{year}",
         "code": f": {form['code']}",
@@ -96,25 +98,25 @@ def build_values(form):
         "designation": f"Desig. : {form['designation']}",
         "office": f"Office : {form['office']}",
         "joining": str(form["joining"]),
-        "salary_days": str(calendar.monthrange(year, month)[1]),
-        "holidays": str(int(form["holidays"])),
-        "present_days": str(int(form["present_days"])),
-        "half_day": str(int(form["half_day"])),
-        "absent_days": str(int(form["absent_days"])),
-        "late_mark": str(int(form["late_mark"])),
-        "leave_days": str(int(form["leave_days"])),
-        "extra": str(int(form["extra"])),
+        "salary_days": str(days_in_month),
+        "holidays": str(int(form.get("holidays", 0) or 0)),
+        "present_days": str(days_in_month),
+        "half_day": str(int(form.get("half_day", 0) or 0)),
+        "absent_days": str(int(form.get("absent_days", 0) or 0)),
+        "late_mark": str(int(form.get("late_mark", 0) or 0)),
+        "leave_days": str(int(form.get("leave_days", 0) or 0)),
+        "extra": str(int(form.get("extra", 0) or 0)),
         "salary_per_month": money(shown),
         "salary_earning": whole(salary_earning),
         "professional_tax": money(professional_tax),
-        "leave_available": str(int(form["leave_available"])),
-        "leave_taken": str(int(form["leave_taken"])),
+        "leave_available": str(int(form.get("leave_available", 0) or 0)),
+        "leave_taken": str(int(form.get("leave_taken", 0) or 0)),
         "bonus": whole(bonus),
         "absent_deduction": money(absent_deduction).zfill(5),
         "travel": whole(travel),
-        "gross_pay": money(shown, comma=True),
+        "gross_pay": money(gross_pay, comma=True),
         "deductions_total": money(deductions_total),
-        "balance_leave": str(int(form["balance_leave"])),
+        "balance_leave": str(int(form.get("balance_leave", 0) or 0)),
         "net_pay": money(net_pay),
         "ctc": money(shown, comma=True),
     }
@@ -132,8 +134,8 @@ DEFAULTS = {
     "holidays": "0",
     "present_days": "31",
     "half_day": "0",
-    "absent_days": "2",
-    "late_mark": "2",
+    "absent_days": "0",
+    "late_mark": "0",
     "leave_days": "0",
     "extra": "0",
     "leave_available": "0",
