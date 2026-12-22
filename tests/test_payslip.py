@@ -32,7 +32,7 @@ class PayslipTests(unittest.TestCase):
         self.assertEqual(values["salary_earning"], "44,820")
         self.assertEqual(values["bonus"], "4,149")
         self.assertEqual(values["travel"], "831")
-        self.assertEqual(values["gross_pay"], "49,800.00")
+        self.assertEqual(values["gross_pay"], "50,000.00")
         self.assertEqual(values["professional_tax"], "200.00")
         self.assertEqual(values["deductions_total"], "200.00")
         self.assertEqual(values["net_pay"], "49800.00")

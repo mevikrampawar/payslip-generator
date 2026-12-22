@@ -115,7 +115,7 @@ def build_values(form):
         "bonus": whole(bonus),
         "absent_deduction": money(absent_deduction).zfill(5),
         "travel": whole(travel),
-        "gross_pay": money(gross_pay, comma=True),
+        "gross_pay": money(shown, comma=True),
         "deductions_total": money(deductions_total),
         "balance_leave": str(int(form.get("balance_leave", 0) or 0)),
         "net_pay": money(net_pay),
