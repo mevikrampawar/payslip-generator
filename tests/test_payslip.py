@@ -8,12 +8,12 @@ import payslip
 
 
 class PayslipTests(unittest.TestCase):
-    def test_formula_salary_bonus_travel_plus_pt_equals_shown(self):
+    def test_earnings_sum_equals_shown_and_net_deducts_pt(self):
         values = payslip.build_values({**payslip.DEFAULTS, "salary_shown": "1000"})
         salary = int(values["salary_earning"].replace(",", ""))
         bonus = int(values["bonus"].replace(",", ""))
         travel = int(values["travel"].replace(",", ""))
-        self.assertEqual(salary + bonus + travel + 200, 1000)
+        self.assertEqual(salary + bonus + travel, 1000)
         self.assertEqual(values["professional_tax"], "200.00")
         self.assertEqual(values["net_pay"], "800.00")
 
@@ -29,9 +29,9 @@ class PayslipTests(unittest.TestCase):
         self.assertEqual(values["month_line"], "Payslip For February'2027")
         self.assertEqual(values["salary_days"], "28")
         self.assertEqual(values["present_days"], "28")
-        self.assertEqual(values["salary_earning"], "44,820")
-        self.assertEqual(values["bonus"], "4,149")
-        self.assertEqual(values["travel"], "831")
+        self.assertEqual(values["salary_earning"], "45,000")
+        self.assertEqual(values["bonus"], "4,165")
+        self.assertEqual(values["travel"], "835")
         self.assertEqual(values["gross_pay"], "50,000.00")
         self.assertEqual(values["professional_tax"], "200.00")
         self.assertEqual(values["deductions_total"], "200.00")

@@ -80,16 +80,15 @@ def build_values(form):
     if shown < professional_tax:
         raise ValueError("Salary to be shown must be at least 200.")
 
-    distributable = shown - professional_tax
-    salary_earning = round_zero(distributable * Decimal("0.9"))
-    bonus = round_zero(distributable * Decimal(3499) / Decimal(42000))
-    travel = round_zero(distributable) - salary_earning - bonus
+    salary_earning = round_zero(shown * Decimal("0.9"))
+    bonus = round_zero(shown * Decimal(3499) / Decimal(42000))
+    travel = round_zero(shown) - salary_earning - bonus
     absent_deduction = dec(form.get("absent_deduction", 0))
     if absent_deduction < 0:
         raise ValueError("Absent deduction cannot be negative.")
     deductions_total = professional_tax + absent_deduction
-    net_pay = distributable - absent_deduction
-    gross_pay = distributable
+    net_pay = shown - deductions_total
+    gross_pay = shown
 
     days_in_month = calendar.monthrange(year, month)[1]
     return {
