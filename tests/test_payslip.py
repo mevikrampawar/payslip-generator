@@ -48,6 +48,23 @@ class PayslipTests(unittest.TestCase):
         self.assertEqual(values["deductions_total"], "250.00")
         self.assertEqual(values["net_pay"], "49750.00")
 
+    def test_absent_days_derived_from_deduction(self):
+        values = payslip.build_values(
+            {
+                **payslip.DEFAULTS,
+                "month": 12,
+                "year": 2025,
+                "salary_shown": "42000",
+                "absent_deduction": "4062",
+            }
+        )
+        self.assertEqual(values["salary_days"], "31")
+        self.assertEqual(values["absent_days"], "3")
+        self.assertEqual(values["present_days"], "28")
+        self.assertEqual(values["gross_pay"], "42,000.00")
+        self.assertEqual(values["deductions_total"], "4262.00")
+        self.assertEqual(values["net_pay"], "37738.00")
+
 
 if __name__ == "__main__":
     unittest.main()

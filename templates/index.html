@@ -77,8 +77,8 @@
             <label>Half day
               <input type="number" name="half_day" min="0" value="{{ form.half_day }}">
             </label>
-            <label>Absent days
-              <input type="number" name="absent_days" min="0" value="{{ form.absent_days }}">
+            <label>Absent days (auto)
+              <input type="number" id="absent_days" name="absent_days" min="0" value="{{ form.absent_days }}" readonly>
             </label>
             <label>Late mark
               <input type="number" name="late_mark" min="0" value="{{ form.late_mark }}">
@@ -146,30 +146,30 @@
     const presentField = document.getElementById('present_days');
     const shownField = document.querySelector('[name="salary_shown"]');
     const absentField = document.getElementById('absent_deduction');
+    const absentDaysField = document.getElementById('absent_days');
     const netField = document.getElementById('net_pay');
 
-    function updateDays() {
+    function updateAll() {
       const year = Number(yearField.value);
       const month = Number(monthField.value);
-      if (year && month) {
-        const days = new Date(year, month, 0).getDate();
-        daysField.value = days;
-        presentField.value = days;
-      }
-    }
-
-    function updateNetPay() {
       const shown = Number(shownField.value);
       const absent = Number(absentField.value || 0);
+      if (year && month) {
+        const days = new Date(year, month, 0).getDate();
+        const daily = shown / days;
+        const absentDays = daily > 0 ? Math.round(absent / daily) : 0;
+        daysField.value = days;
+        absentDaysField.value = absentDays;
+        presentField.value = days - absentDays;
+      }
       netField.value = (shown - 200 - absent).toFixed(2);
     }
 
-    monthField.addEventListener('change', () => { updateDays(); document.getElementById('bulk_month').value = monthField.value; });
-    yearField.addEventListener('input', () => { updateDays(); document.getElementById('bulk_year').value = yearField.value; });
-    shownField.addEventListener('input', updateNetPay);
-    absentField.addEventListener('input', updateNetPay);
-    updateDays();
-    updateNetPay();
+    monthField.addEventListener('change', () => { updateAll(); document.getElementById('bulk_month').value = monthField.value; });
+    yearField.addEventListener('input', () => { updateAll(); document.getElementById('bulk_year').value = yearField.value; });
+    shownField.addEventListener('input', updateAll);
+    absentField.addEventListener('input', updateAll);
+    updateAll();
     document.getElementById('bulk_month').value = monthField.value;
     document.getElementById('bulk_year').value = yearField.value;
   </script>

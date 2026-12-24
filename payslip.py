@@ -91,6 +91,9 @@ def build_values(form):
     gross_pay = shown
 
     days_in_month = calendar.monthrange(year, month)[1]
+    daily_rate = shown / Decimal(days_in_month)
+    absent_days = int(round_zero(absent_deduction / daily_rate)) if absent_deduction > 0 else 0
+    present_days = days_in_month - absent_days
     return {
         "month_line": f"Payslip For {calendar.month_name[month]}'{year}",
         "code": f": {form['code']}",
@@ -100,9 +103,9 @@ def build_values(form):
         "joining": str(form["joining"]),
         "salary_days": str(days_in_month),
         "holidays": str(int(form.get("holidays", 0) or 0)),
-        "present_days": str(days_in_month),
+        "present_days": str(present_days),
         "half_day": str(int(form.get("half_day", 0) or 0)),
-        "absent_days": str(int(form.get("absent_days", 0) or 0)),
+        "absent_days": str(absent_days),
         "late_mark": str(int(form.get("late_mark", 0) or 0)),
         "leave_days": str(int(form.get("leave_days", 0) or 0)),
         "extra": str(int(form.get("extra", 0) or 0)),
