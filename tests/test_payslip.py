@@ -65,6 +65,28 @@ class PayslipTests(unittest.TestCase):
         self.assertEqual(values["deductions_total"], "4262.00")
         self.assertEqual(values["net_pay"], "37738.00")
 
+    def test_deduction_amounts_share_right_edge(self):
+        values = payslip.build_values(
+            {
+                **payslip.DEFAULTS,
+                "month": 12,
+                "year": 2025,
+                "salary_shown": "42000",
+                "absent_deduction": "4062",
+            }
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "dec.pdf")
+            payslip.generate_pdf(values, path)
+            page = fitz.open(path)[0]
+        edges = {
+            word[4]: word[2]
+            for word in page.get_text("words")
+            if word[4] in {"200.00", "4062.00", "4262.00", "37738.00"}
+        }
+        self.assertEqual(set(edges), {"200.00", "4062.00", "4262.00", "37738.00"})
+        self.assertLess(max(edges.values()) - min(edges.values()), 0.5)
+
 
 if __name__ == "__main__":
     unittest.main()

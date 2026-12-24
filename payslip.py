@@ -22,6 +22,7 @@ class Field:
     align: str
     y: Optional[float] = None
     x: Optional[float] = None
+    right: Optional[float] = None
 
 
 FIELDS = [
@@ -45,7 +46,7 @@ FIELDS = [
     Field("leave_available", "0", "F2", "right", y=264.6, x=618.0),
     Field("leave_taken", "0", "F2", "right", y=264.6, x=691.8),
     Field("bonus", "3,499", "F2", "right", y=275.28, x=225.36),
-    Field("absent_deduction", "00.00", "F2", "right", y=275.28, x=430.56),
+    Field("absent_deduction", "00.00", "F2", "right", y=275.28, x=430.56, right=466.4),
     Field("travel", "701", "F2", "right", y=285.96, x=234.6),
     Field("gross_pay", "42,000.00", "F2", "right", y=330.0, x=207.24),
     Field("deductions_total", "200.00", "F2", "right", y=329.88, x=439.8),
@@ -255,7 +256,7 @@ def generate_pdf(values, output_path):
 
         for field, selected, value in plan:
             baseline = selected[0]["origin"]
-            right_edge = max(char["bbox"][2] for char in selected)
+            right_edge = field.right if field.right is not None else max(char["bbox"][2] for char in selected)
             draw_text(page, baseline, right_edge, value, field, font_objects)
 
         os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
